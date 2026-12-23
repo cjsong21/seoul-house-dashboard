@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>서울 아파트 전세 찾기</title>
+<title>우리 동네 전월세</title>
 <style>
 :root{color-scheme:light;--ink:#161616;--mut:#5f5f5f;--line:#e2e2e2;--soft:#f5f5f5;--c:#257de0;--err:#b3261e}
 *{box-sizing:border-box;min-width:0}
@@ -137,8 +137,8 @@ header{padding-bottom:14px}
 </head>
 <body>
 <header>
-<h1>서울 아파트 전세 찾기</h1>
-<p class="mut" id="period">2026년 1월 1일 ~ 12월 22일에 계약된 실거래 기록입니다. 지금 나와 있는 매물은 아닙니다.</p>
+<h1>우리 동네 전월세</h1>
+<p class="mut" id="period">2026년 1월 1일 ~ 12월 22일에 계약된 서울 아파트 실거래 기록입니다. 지금 나와 있는 매물은 아닙니다.</p>
 </header>
 <nav class="tabs" id="tabs" aria-label="화면 선택" hidden></nav>
 <div id="load" role="status">거래 데이터를 불러오고 있습니다.</div>
@@ -243,9 +243,10 @@ function toggle(text,on,fn){return el('button',{type:'button',textContent:text,a
 function build(){
   MONTHS.forEach((m,i)=>{for(const k of['ym0','ym1'])$(k).append(el('option',{value:i,textContent:m.y+'.'+m.m}))});
   for(const k of['dep','rent','area','built','floor'])for(const j of[0,1]){
-    const e=$(k+j);let w;
-    e.addEventListener('input',()=>{clearTimeout(w);w=setTimeout(()=>{read(k);run()},180)});
-    e.addEventListener('change',()=>{clearTimeout(w);read(k);if(!S.bad[k])fill(k);run()});
+    const e=$(k+j);let w=0;
+    e.addEventListener('input',()=>{clearTimeout(w);w=setTimeout(()=>{w=0;read(k);run()},180)});
+    // 입력칸을 벗어나는 순간 화면을 다시 그리면 누르던 버튼이 바뀌어 클릭이 사라진다. 아직 반영 전일 때만 잠시 뒤에 그린다
+    e.addEventListener('change',()=>{const wait=w;clearTimeout(w);w=0;read(k);if(!S.bad[k])fill(k);if(wait)setTimeout(run,180)});
   }
   for(const j of[0,1])$('ym'+j).onchange=()=>{S.ym=[+$('ym0').value,+$('ym1').value];S.bad.ym=S.ym[0]>S.ym[1]?'시작 월이 종료 월보다 늦습니다. 전체 기간으로 보여줍니다.':'';run()};
   let w;$('q').oninput=()=>{clearTimeout(w);w=setTimeout(()=>{S.q=$('q').value;run()},180)};
